@@ -8,7 +8,11 @@ auditoria completa e permissões por perfil.
 **Tecnologia:** Node.js (Express) + SQLite (better-sqlite3) no servidor; React + Vite + Tailwind + Recharts na interface.
 Sem serviços externos: roda em qualquer computador ou servidor com Node.js 20+.
 
-## Como rodar
+## Usar pelo navegador (sem instalar)
+
+Veja [CODESPACES.md](CODESPACES.md): abre no GitHub Codespaces com um clique.
+
+## Como rodar no computador
 
 ```bash
 npm install

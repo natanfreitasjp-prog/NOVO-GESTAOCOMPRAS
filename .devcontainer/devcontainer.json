@@ -1,0 +1,14 @@
+{
+  "name": "Central de Gestão — Compras",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [3001, 3002],
+  "portsAttributes": {
+    "3001": { "label": "Sistema (real)", "onAutoForward": "openBrowser" },
+    "3002": { "label": "Demonstração (dados fictícios)", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "bash .devcontainer/preparar.sh",
+  "postAttachCommand": "bash .devcontainer/iniciar.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["CODESPACES.md"] }
+  }
+}

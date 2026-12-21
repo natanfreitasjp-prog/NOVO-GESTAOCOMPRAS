@@ -1,0 +1,44 @@
+{
+  "name": "central-compras",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Central de Gestão de Compras e Suprimentos",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"node --watch server/index.js\" \"vite --config client/vite.config.js\"",
+    "build": "vite build --config client/vite.config.js",
+    "start": "node server/index.js",
+    "demo": "node server/scripts/seed-demo.js && cross-env APP_ENV=demo node server/index.js",
+    "seed:demo": "node server/scripts/seed-demo.js",
+    "backup": "node server/scripts/backup.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "clsx": "^2.1.1",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  }
+}

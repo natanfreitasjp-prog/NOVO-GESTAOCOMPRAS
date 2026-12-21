@@ -102,6 +102,8 @@ export default function ProcessList() {
   return (
     <div>
       <PageHeader title={mod.label} icon={Icon} subtitle={`Controle e acompanhamento — ${mod.statuses.length} etapas de status`}>
+        <a className="btn-outline" href={`/api/p/${key}/export${qs({ ...f, format: 'pdf' })}`} title="Exportar a lista filtrada em PDF"><Icons.FileDown size={15} className="text-red-600" /> PDF</a>
+        <a className="btn-outline" href={`/api/p/${key}/export${qs({ ...f, format: 'xlsx' })}`} title="Exportar a lista filtrada em Excel"><Icons.FileSpreadsheet size={15} className="text-emerald-600" /> Excel</a>
         <button className="btn-primary" onClick={() => setForm(true)}><Icons.Plus size={16} /> Novo</button>
       </PageHeader>
       {s && (

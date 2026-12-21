@@ -84,6 +84,7 @@ export default function ProcessDetail() {
           </div>
           <div className="flex flex-wrap gap-2">
             {canEdit && <button className="btn-primary" onClick={() => setEv(mod.events[0].kind)}><Icons.MessageSquarePlus size={15} /> {mod.key === 'pedidos' ? 'Registrar follow-up' : `Registrar ${evLabel.toLowerCase()}`}</button>}
+            <a className="btn-outline" href={`/api/p/${key}/${row.id}/pdf`} title="Baixar ficha em PDF"><Icons.FileDown size={15} className="text-red-600" /> PDF</a>
             {canEdit && <button className="btn-outline" onClick={() => setEdit(true)}><Icons.Pencil size={15} /> Editar</button>}
             {isCoord && <button className="btn-ghost text-red-500" title="Excluir" onClick={() => confirm('Excluir definitivamente este registro? Esta ação fica registrada na auditoria.', async () => {
               try { await api.del(`/api/p/${key}/${row.id}`); toast('Registro excluído'); bump(); nav(`/processos/${key}`); } catch (e) { toast(e.message, 'error'); }

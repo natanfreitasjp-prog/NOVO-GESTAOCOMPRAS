@@ -4,6 +4,7 @@ import { forbid, notFound, bad, requireCoord } from '../auth.js';
 import { MODULES, moduleTitle, isClosed } from '../modules.js';
 import { audit, auditDiff, recordDateChange, auditTrail, dateChanges } from '../services/audit.js';
 import { notify, notifyCoordinators } from '../services/notify.js';
+import { sendTable, sendRecordPdf, fmt } from '../services/export.js';
 import { moduleSelect, enrichProcess, listModule, moduleSummary } from '../services/processes.js';
 
 const r = Router();
@@ -104,6 +105,36 @@ r.get('/:mod', (req, res) => {
   res.json({ rows, summary: moduleSummary(mod, rows) });
 });
 
+const REF_TYPES = ['user', 'supplier', 'project', 'purchase_order', 'freight'];
+function displayValue(mod, f, row) {
+  if (REF_TYPES.includes(f.type)) return row[`${f.name}_label`] || '';
+  if (f.type === 'money') return fmt(row[f.name], 'money');
+  if (f.type === 'date') return fmt(row[f.name], 'date');
+  return row[f.name] == null ? '' : String(row[f.name]);
+}
+
+// Exportação da lista (com os filtros da tela) em PDF ou Excel
+r.get('/:mod/export', async (req, res) => {
+  const mod = getMod(req);
+  const rows = listModule(mod, req.query);
+  const all = req.query.cols === 'todas';
+  const fields = mod.fields.filter((f) => f.type !== 'textarea' && (all || f.list || ['series', 'issued_at', 'erp_posted_at'].includes(f.name)));
+  const columns = fields.map((f) => ({ key: f.name, label: f.label, type: f.type === 'money' ? 'money' : f.type === 'date' ? 'date' : undefined }))
+    .concat([{ key: '_flags', label: 'Alertas' }]);
+  const data = rows.map((x) => {
+    const o = { _flags: x.flags.map((fl) => fl.label).join(', ') };
+    for (const f of fields) o[f.name] = REF_TYPES.includes(f.type) ? x[`${f.name}_label`] : x[f.name];
+    return o;
+  });
+  const filtros = [];
+  if (req.query.status) filtros.push(`status ${req.query.status}`);
+  if (req.query.flag) filtros.push(`filtro ${req.query.flag}`);
+  if (req.query.q) filtros.push(`busca "${req.query.q}"`);
+  const rep = { title: mod.label, subtitle: `${rows.length} registro(s)${filtros.length ? ' · ' + filtros.join(' · ') : ''} · posição em ${fmt(todayStr(), 'date')}`, columns, rows: data };
+  audit('report', null, req.user.id, 'exportacao', mod.label, null, req.query.format);
+  return sendTable(res, rep, req.query.format === 'xlsx' ? 'xlsx' : 'pdf', `${mod.key}-${todayStr()}`, req.user.name);
+});
+
 r.get('/:mod/options', (req, res) => {
   const mod = getMod(req);
   const rows = db.prepare(`SELECT * FROM ${mod.table} ORDER BY id DESC LIMIT 1000`).all();
@@ -127,6 +158,22 @@ r.get('/:mod/:id', (req, res) => {
   }
   if (mod.key === 'fretes') related.fiscal = db.prepare("SELECT id, doc_type, number, status, value FROM fiscal_docs WHERE freight_id=?").all(row.id);
   res.json({ ...row, events, attachments, value_history: values, related, history: auditTrail(mod.entity, row.id), date_changes: dateChanges(mod.entity, row.id) });
+});
+
+// Ficha em PDF de um registro
+r.get('/:mod/:id/pdf', (req, res) => {
+  const mod = getMod(req);
+  const row = loadRow(mod, req.params.id);
+  const events = db.prepare(`SELECT e.*, u.name user_name FROM process_events e LEFT JOIN users u ON u.id=e.user_id
+    WHERE entity_type=? AND entity_id=? ORDER BY e.event_date, e.id`).all(mod.entity, row.id)
+    .map((e) => ({ ...e, label: mod.events.find((x) => x.kind === e.kind)?.label || e.kind }));
+  const labels = Object.fromEntries(mod.fields.map((f) => [f.name, f.label]));
+  const dcs = dateChanges(mod.entity, row.id).reverse().map((d) => ({ ...d, label: labels[d.field] || d.field }));
+  const fields = mod.fields.map((f) => ({ label: f.label, value: displayValue(mod, f, row) }));
+  if (row.flags.length) fields.push({ label: 'Alertas', value: row.flags.map((f) => f.label).join(', ') });
+  audit(mod.entity, row.id, req.user.id, 'exportacao', 'PDF', null, null);
+  sendRecordPdf(res, { title: `${mod.singular}: ${moduleTitle(mod, row)}`, subtitle: `Status: ${row[mod.statusField]}`, fields, events, dateChanges: dcs },
+    `${mod.key}-${moduleTitle(mod, row).replace(/[^\w-]+/g, '_')}`, req.user.name);
 });
 
 r.post('/:mod', (req, res) => {

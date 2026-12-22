@@ -10,7 +10,8 @@
     "start": "node server/index.js",
     "demo": "node server/scripts/seed-demo.js && cross-env APP_ENV=demo node server/index.js",
     "seed:demo": "node server/scripts/seed-demo.js",
-    "backup": "node server/scripts/backup.js"
+    "backup": "node server/scripts/backup.js",
+    "guia": "node server/scripts/gerar-guia.js"
   },
   "engines": {
     "node": ">=20"

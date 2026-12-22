@@ -18,6 +18,7 @@ import Projects, { ProjectPage } from './pages/Projects';
 import Reports from './pages/Reports';
 import Notifications from './pages/Notifications';
 import SettingsPage from './pages/Settings';
+import Guide from './pages/Guide';
 
 function Toasts() {
   const { toasts } = useApp();
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="relatorios" element={<Reports />} />
           <Route path="notificacoes" element={<Notifications />} />
           <Route path="configuracoes" element={<SettingsPage />} />
+          <Route path="guia" element={<Guide />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

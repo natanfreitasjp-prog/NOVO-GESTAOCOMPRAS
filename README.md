@@ -12,6 +12,8 @@ Sem serviços externos: roda em qualquer computador ou servidor com Node.js 20+.
 
 Veja [CODESPACES.md](CODESPACES.md): abre no GitHub Codespaces com um clique.
 
+**Guia de uso:** [GUIA-DE-USO.md](GUIA-DE-USO.md) (também disponível dentro do sistema em Gestão → Guia de uso).
+
 ## Como rodar no computador
 
 ```bash

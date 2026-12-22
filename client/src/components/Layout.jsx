@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import {
   LayoutDashboard, Sun, Moon, CalendarCheck, ListTodo, BookOpen, Columns3, ShoppingCart, Truck, Briefcase, Package, FileText,
-  Users, TrendingUp, Building2, FileBarChart, Bell, Settings, Search, Plus, LogOut, Menu, KeyRound, CalendarDays, X, FlaskConical,
+  Users, TrendingUp, Building2, FileBarChart, Bell, Settings, Search, Plus, LogOut, Menu, KeyRound, CalendarDays, X, FlaskConical, BookOpenCheck, CircleHelp,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApp } from '../lib/store';
@@ -37,6 +37,7 @@ const NAV = [
     { to: '/relatorios', label: 'Relatórios', icon: FileBarChart, coord: true },
     { to: '/notificacoes', label: 'Notificações', icon: Bell, badge: true },
     { to: '/configuracoes', label: 'Configurações', icon: Settings },
+    { to: '/guia', label: 'Guia de uso', icon: BookOpenCheck },
   ] },
 ];
 
@@ -175,6 +176,7 @@ export default function Layout() {
             <div className="ml-auto flex items-center gap-1">
               <button className="btn-primary hidden sm:inline-flex" onClick={() => setNewTask({})}><Plus size={16} /> Nova tarefa</button>
               <button className="btn-primary sm:hidden" onClick={() => setNewTask({})} aria-label="Nova tarefa"><Plus size={16} /></button>
+              <button className="btn-ghost" onClick={() => nav('/guia')} title="Guia de uso" aria-label="Guia de uso"><CircleHelp size={18} /></button>
               <button className="btn-ghost relative" onClick={() => nav('/notificacoes')} title="Notificações">
                 <Bell size={18} />{unread > 0 && <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />}
               </button>
